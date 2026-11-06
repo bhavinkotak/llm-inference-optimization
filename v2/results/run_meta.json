@@ -1,0 +1,11 @@
+{
+ "runtime_s": 147.4585509300232,
+ "grid_runtime_s": 13.871570825576782,
+ "n_grid_runs": 480,
+ "n_capacity_searches": 390,
+ "n_simulations_in_searches": 3642,
+ "python": "3.12.12",
+ "numpy": "2.5.4",
+ "pandas": "3.1.1",
+ "platform": "macOS-26.6.2-arm64-arm-64bit"
+}

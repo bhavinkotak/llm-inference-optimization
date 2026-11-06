@@ -1,0 +1,435 @@
+\documentclass[journal]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\hyphenation{op-tical net-works semi-conduc-tor IEEE-Xplore}
+
+\begin{document}
+
+\title{GPU Efficiency Under Latency Objectives: A Simulation Study of Batching, KV-Cache Allocation, and Phase-Aware Scheduling for LLM Inference}
+
+\author{Bhavin~Kotak%
+\thanks{B. Kotak is with IBM, Armonk, NY, USA (e-mail: bhavin.kotak@ibm.com). ORCID: 0009-0006-4793-7046.}%
+\thanks{This is version 2.0 of a Zenodo preprint. It replaces the deployment claims of version 1.0 with simulation results.}%
+}
+
+\markboth{Zenodo Preprint, Version 2.0}%
+{Kotak: Simulation Study of Batching and KV-Cache Allocation for LLM Inference}
+
+\maketitle
+
+\begin{abstract}
+Version 1.0 of this preprint reported throughput and cost gains for large language model (LLM) inference techniques, and no data supported them. This version withdraws them and reports a discrete-event simulation of one serving node, with every assumption written down. The simulator runs a 7B-class decoder on an A100-class accelerator. Its roofline cost model makes prefill compute-bound and decode bound by reading the weights and the key-value (KV) cache. We compare static batching, dynamic request-level batching, continuous batching with contiguous or paged KV allocation, chunked prefill, and int8 KV storage, which the model treats as a capacity change. All policies share written rules for invalid inputs, memory exhaustion, preemption, and queue timeouts. The primary metric is SLO capacity, the largest Poisson arrival rate at which 90\% of submitted requests meet a 1 s time-to-first-token and a 0.1 s time-per-output-token objective. We pre-registered the hypothesis that paged allocation at least doubles this capacity relative to contiguous reservation of the maximum sequence length. Over five paired seeds the simulated capacity ratio was 3.77 (95\% confidence interval 3.36 to 4.17), so the pre-registered verdict is SUPPORTED. Under twofold changes of each cost-model constant the mean ratio ranged from 2.63 to 6.45. It fell to 1.57 when contiguous reservation covered only the prompt plus 1024 tokens, and to 1.77 for long prompts. Chunked prefill added a factor of 1.22. Request-level batching missed the target even at 0.125 requests per second. All results are simulation outputs, not hardware measurements.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Large language models, inference serving, continuous batching, KV cache, paged memory, chunked prefill, discrete-event simulation, service level objectives
+\end{IEEEkeywords}
+
+\IEEEpeerreviewmaketitle
+
+\section{Introduction}
+\label{sec:intro}
+\IEEEPARstart{A}{n} autoregressive large language model (LLM) answers a request in two phases. Prefill runs the whole prompt through one forward pass and emits the first token. Decode then emits one token per forward pass until the sequence ends. Prefill is mostly matrix multiplication and tends to be compute-bound. For each new token, decode has to read all model weights and the key-value (KV) cache of every active sequence, so it tends to be bound by memory bandwidth \cite{pope2022scaling,patel2023splitwise}. Serving systems therefore put many sequences into one forward pass. Once they do, the KV cache held by those sequences becomes the scarce resource \cite{kwon2023vllm}.
+
+Version 1.0 of this preprint described a stack of such techniques (dynamic batching, KV-cache management, quantization, and phase-aware scheduling). It reported throughput gains, cost reductions, and utilization figures and attributed them to production deployments. No measurement data, workload description, or hardware configuration supported those numbers, and one key reference pointed to an unrelated arXiv record. Version 2.0 withdraws all of them. It keeps the outline of version 1.0 but asks a narrower question, one that the available evidence can answer. In a stated model of a single serving node, how much latency-constrained capacity does each technique add, and how much does that answer move when the model's own constants change?
+
+No GPU was available for this revision, so we wrote a discrete-event simulator of one serving node and kept it small enough to read. Per-iteration latency comes from a roofline cost model \cite{williams2009roofline}, with a compute term for prefill and a bandwidth term for reading weights and KV entries. The memory model takes the KV footprint from a published 7B-class model shape \cite{touvron2023llama2}. Every constant is listed both in the code and in this paper. Every result below came out of the simulator; none of it is a hardware measurement.
+
+The study makes four contributions.
+\begin{itemize}
+\item A small, inspectable simulator that implements six serving policies under one cost and memory model: static batching, dynamic request-level batching, iteration-level (continuous) batching with contiguous KV reservation, continuous batching with paged KV blocks \cite{kwon2023vllm}, paged batching with chunked prefill \cite{agrawal2023sarathi,agrawal2024sarathiserve}, and the latter with int8 KV storage modeled as a capacity effect.
+\item An explicit outcome-handling specification for every scheduler decision: invalid inputs, out-of-memory conditions, queue timeouts, preemption, and unknown output lengths (Section~\ref{sec:outcomes}).
+\item A pre-registered test of one hypothesis (paged allocation at least doubles the SLO-sustainable request rate of contiguous reservation) with a stated decision rule, five paired seeds, and confidence intervals.
+\item A sensitivity analysis over the cost-model constants, which are the main threat to any simulation study, together with stress scenarios for long prompts, long outputs, and invalid requests.
+\end{itemize}
+
+Section~\ref{sec:related} covers related work. Section~\ref{sec:method} defines the system model, cost model, policies, and metrics, and Section~\ref{sec:eval} gives the setup and results. Threats to validity are in Section~\ref{sec:threats}. Section~\ref{sec:conclusion} concludes.
+
+\section{Related Work}
+\label{sec:related}
+The split between prefill and decode has been modeled before. Pope et al.\ built an analytical model of inference efficiency to choose partitioning strategies for large Transformers \cite{pope2022scaling}. Splitwise characterized prompt computation as compute-intensive and token generation as memory-intensive \cite{patel2023splitwise}. Our cost model uses the same reasoning in roofline form \cite{williams2009roofline}, applied to the Transformer decoder \cite{vaswani2017attention}.
+
+Request-level batching runs a batch until its longest member finishes. Iteration-level scheduling, introduced by the Orca system and discussed in the vLLM paper \cite{kwon2023vllm}, admits and retires sequences at every forward pass. SARATHI split prefills into chunks and piggybacked decodes on them \cite{agrawal2023sarathi}. Sarathi-Serve built stall-free schedules on chunked prefills and reported 2.6x higher serving capacity than vLLM for Mistral-7B on one A100 \cite{agrawal2024sarathiserve}. FastServe used token-level preemption with a multi-level feedback queue \cite{wu2023fastserve}. BucketServe grouped requests into length buckets for dynamic batching and reported up to 3.58x throughput over UELLM \cite{zheng2025bucketserve}. Version 1.0 of this preprint quoted that figure with the wrong reference; the citation is fixed here. DistServe and Splitwise place prefill and decode on different GPUs \cite{zhong2024distserve,patel2023splitwise}. DistServe defines goodput as the request rate served within both TTFT and TPOT objectives for more than 90\% of requests \cite{zhong2024distserve}, and our capacity metric follows that framing.
+
+vLLM stores the KV cache in fixed-size blocks to avoid fragmentation and over-reservation \cite{kwon2023vllm}. Multi-query and grouped-query attention cut the number of KV heads \cite{shazeer2019mqa,ainslie2023gqa}. KV quantization (KVQuant, KIVI) and eviction (H$_2$O) shrink the cache further \cite{hooper2024kvquant,liu2024kivi,zhang2023h2o}, and weight quantization reduces weight memory \cite{dettmers2022int8}. FlexGen offloads tensors to CPU memory and disk for throughput-oriented workloads \cite{sheng2023flexgen}. SGLang reuses KV entries across requests with a radix tree \cite{zheng2023sglang}. Speculative decoding produces several tokens per target-model pass \cite{leviathan2022speculative}, and FlashAttention reduces attention memory traffic \cite{dao2022flashattention}. We model none of the quality effects of these methods. The only one that appears here is int8 KV storage, and only as a capacity change.
+
+The closest prior tools are simulators. Vidur combines operator profiling with predictive models to simulate inference and reports latency estimates within 9\% error \cite{agrawal2024vidur}. LLMServingSim co-simulates hardware and software at iteration granularity \cite{cho2024llmservingsim}. Our simulator is far simpler and is not calibrated. We wrote it to be read: every term of the cost model is one line of code, so anyone can test how each conclusion moves when each constant changes.
+
+\section{Methodology}
+\label{sec:method}
+
+\subsection{System Model}
+One accelerator serves one model replica. Request $j$ arrives at time $a_j$ with a prompt of $p_j$ tokens and will produce $o_j \ge 1$ output tokens. The scheduler observes $a_j$ and $p_j$ but not $o_j$; it learns that a sequence has ended only when the end token is produced. Time advances in iterations. In each iteration the engine runs one forward pass over a set $D$ of decoding sequences (one token each) and a set $P$ of prefill chunks, where chunk $i \in P$ adds $c_i$ prompt tokens to a sequence that already holds $k_i$ cached tokens. A decoding sequence $i \in D$ holds $k_i$ cached tokens.
+
+\subsection{Memory Model}
+For a decoder with $L$ layers, $H_{kv}$ KV heads of dimension $d_h$, and $b$ bytes per stored element, each token occupies
+\begin{equation}
+s_{kv} = 2\, L\, H_{kv}\, d_h\, b \label{eq:kv}
+\end{equation}
+bytes of KV cache, where the factor two counts keys and values. A device with capacity $C$ bytes, of which a fraction $\eta_g$ may be used, holds weights of $W$ bytes and an activation reserve of $A$ bytes. The KV pool, in tokens, is
+\begin{equation}
+N_{kv} = \left\lfloor \frac{\eta_g C - W - A}{s_{kv}} \right\rfloor . \label{eq:budget}
+\end{equation}
+Let $R(t)$ be the set of admitted sequences at time $t$ and $m_i(t)$ the KV tokens reserved for sequence $i$. Every policy must satisfy
+\begin{equation}
+\sum_{i \in R(t)} m_i(t) \le N_{kv}, \quad
+m_i(t) = \begin{cases} L_{\max} & \text{contiguous,} \\ B \lceil k_i(t) / B \rceil & \text{paged,} \end{cases} \label{eq:memconstraint}
+\end{equation}
+where $L_{\max}$ is the maximum sequence length and $B$ is the paged block size in tokens. Contiguous reservation must cover the longest possible sequence because $o_j$ is unknown. Paged allocation reserves only the blocks that hold cached tokens.
+
+\subsection{Iteration Cost Model}
+For a model with $N_p$ parameters and hidden size $d$, the floating-point work of an iteration $I = (D, P)$ is
+\begin{equation}
+F(I) = 2 N_p \Big(|D| + \sum_{i \in P} c_i\Big) + 4 L d \Big(\sum_{i \in D} (k_i + 1) + \sum_{i \in P} \pi_i\Big), \label{eq:flops}
+\end{equation}
+where $\pi_i = c_i k_i + c_i (c_i + 1)/2$ counts the causal query-key pairs of chunk $i$. The first term is the dense matrix work and the second is attention. The bytes moved are the weights plus the KV entries read or written,
+\begin{equation}
+M(I) = W + s_{kv} \Big(\sum_{i \in D} (k_i + 1) + \sum_{i \in P} (k_i + c_i)\Big). \label{eq:bytes}
+\end{equation}
+With peak compute $\Pi$, peak bandwidth $\beta$, achievable fractions $\eta_c$ and $\eta_m$, and a fixed per-iteration overhead $\tau_0$, the iteration time is
+\begin{equation}
+\tau(I) = \tau_0 + \max\!\left( \frac{F(I)}{\eta_c \Pi}, \; \frac{M(I)}{\eta_m \beta} \right). \label{eq:iter}
+\end{equation}
+The compute term uses the work \eqref{eq:flops} and the memory term uses the traffic \eqref{eq:bytes}.
+A sensitivity variant replaces the maximum in \eqref{eq:iter} with a sum, as if compute and memory traffic never overlapped. Fig.~\ref{fig:costmodel} plots \eqref{eq:iter} for the nominal constants. A decode-only iteration costs at least the weight-read time plus $\tau_0$. Putting more sequences into it therefore raises throughput, up to the point where the compute term or the KV term dominates.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_costmodel.pdf}
+\caption{Iteration time from the cost model \eqref{eq:iter} with nominal constants (Table~\ref{tab:constants}). Left: a prefill-only iteration as the number of prompt tokens grows. Right: a decode-only iteration as the number of sequences grows, with 600 cached tokens per sequence. Dashed and dotted lines are the compute and memory terms. Model outputs; nothing here was measured.}
+\label{fig:costmodel}
+\end{figure}
+
+\subsection{Serving Policies}
+Table~\ref{tab:policies} lists the six policies, and all of them serve requests first-come, first-served. The two request-level policies pad every prompt in a batch to the longest prompt and keep the batch running until its longest output finishes. Each slot reserves $L_{\max}$ tokens. Static batching waits until $B_s$ requests are queued. Dynamic batching dispatches when the batch is full or when the oldest request has waited $\delta$ seconds.
+
+The four continuous policies share Algorithm~\ref{alg:sched}. Without chunking, the scheduler gives prefill priority. If the queue head can be admitted, the iteration runs only prefills (up to a token cap); if not, it runs one decode step for every admitted sequence. With chunking, every iteration schedules all decodes first and then fills a token budget $\Gamma$ with prefill chunks, so decodes never stall behind a long prompt \cite{agrawal2024sarathiserve}. The contiguous and paged variants differ only in \eqref{eq:memconstraint}, so comparing them isolates the allocator. The int8 variant halves $b$ in \eqref{eq:kv}, which roughly doubles $N_{kv}$ in \eqref{eq:budget}. It keeps the fp16 value of $s_{kv}$ in \eqref{eq:bytes}. In other words it models capacity and nothing else.
+
+\begin{table}[!t]
+\caption{Serving policies. All use FCFS order and the outcome rules of Table~\ref{tab:outcomes}.}
+\label{tab:policies}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Policy & Batching & KV allocation \\
+\midrule
+Static & request, wait for $B_s$ & contiguous, $L_{\max}$ \\
+Dynamic & request, full or $\delta$ & contiguous, $L_{\max}$ \\
+Cont., contiguous & iteration, prefill first & contiguous, $L_{\max}$ \\
+Cont., paged & iteration, prefill first & blocks of $B$ \\
+Paged + chunked & iteration, budget $\Gamma$ & blocks of $B$ \\
+Paged + chunked + int8 & as above & blocks, half bytes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{algorithm}[!t]
+\caption{One iteration of the continuous scheduler}
+\label{alg:sched}
+\footnotesize
+\raggedright
+\begin{algorithmic}[1]
+\State ingest arrivals; reject invalid or unfittable requests; drop queued requests older than $T_q$
+\If{chunked}
+  \State $D \gets$ admitted sequences whose prefill is complete
+  \State \textsc{EnsureDecodeMemory}$(D)$ \Comment{paged only}
+  \State $g \gets \Gamma - |D|$; continue partial prefills, then admit queue heads, in chunks up to $g$ tokens
+\Else
+  \State admit queue heads while memory allows and prompt tokens $\le$ cap; $P \gets$ their full prompts
+  \If{$P = \emptyset$} $D \gets$ all admitted sequences; \mbox{\textsc{EnsureDecodeMemory}$(D)$} \EndIf
+\EndIf
+\State advance time by $\tau(D, P)$ from \eqref{eq:iter}; emit one token per finished prefill and per $i \in D$
+\State release the memory of sequences that emitted their final token
+\Statex \textsc{EnsureDecodeMemory}$(D)$: while new blocks needed $>$ free blocks, preempt the most recently admitted sequence (free its blocks, requeue it ahead of new arrivals for recomputation); abort a sequence that cannot grow when alone
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Outcome Handling}
+\label{sec:outcomes}
+A scheduler has to decide what happens when data are missing, when memory runs out, and when a request waits too long. Table~\ref{tab:outcomes} gives the rule for each case. Whatever its outcome, every submitted request stays in the denominator of the attainment metric \eqref{eq:attain}. A policy cannot raise its score by dropping requests.
+
+\begin{table}[!t]
+\caption{Outcome handling, identical for all policies.}
+\label{tab:outcomes}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.36\columnwidth}>{\raggedright\arraybackslash}p{0.58\columnwidth}@{}}
+\toprule
+Condition & Behavior \\
+\midrule
+$p_j + 1 > L_{\max}$ & rejected at arrival; counts as an SLO miss \\
+request cannot fit an empty pool & rejected as out-of-memory at arrival \\
+output length $o_j$ unknown & never read by any scheduler; contiguous reserves $L_{\max}$ \\
+queued, never admitted, waited $> T_q$ & dropped as timed out; counts as a miss \\
+paged pool exhausted during decode & preempt last-admitted sequence; recompute later \\
+preempted request & requeued ahead of new arrivals; exempt from $T_q$ \\
+one sequence cannot grow alone & aborted as out-of-memory \\
+$o_j = 1$ (TPOT undefined) & judged on TTFT only \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Metrics and Objective}
+For a completed request, the time to first token and the mean time per output token are
+\begin{equation}
+\mathrm{TTFT}_j = t^{\mathrm{first}}_j - a_j, \qquad
+\mathrm{TPOT}_j = \frac{t^{\mathrm{fin}}_j - t^{\mathrm{first}}_j}{o_j - 1}. \label{eq:latency}
+\end{equation}
+Given objectives $T_{\mathrm{ttft}}$ and $T_{\mathrm{tpot}}$ on the quantities in \eqref{eq:latency}, the SLO attainment of a run with $N$ submitted requests at Poisson rate $\lambda$ is
+\begin{equation}
+\mathcal{A}(\lambda) = \frac{1}{N} \sum_{j=1}^{N} \mathbf{1}\big[\text{done}_j \wedge \mathrm{TTFT}_j \le T_{\mathrm{ttft}} \wedge \mathrm{TPOT}_j \le T_{\mathrm{tpot}}\big], \label{eq:attain}
+\end{equation}
+where $\text{done}_j$ is true only for requests that completed. The SLO capacity of a policy is the largest rate that keeps attainment at or above a target $\alpha$:
+\begin{equation}
+\lambda^{*} = \sup \{ \lambda : \mathcal{A}(\lambda) \ge \alpha \}. \label{eq:capacity}
+\end{equation}
+We estimate $\lambda^{*}$ per seed by doubling $\lambda$ from a floor $\lambda_0$ until $\mathcal{A}$ falls below $\alpha$, then bisecting the last interval five times. For a serving policy $\pi$ the design objective is to maximize $\lambda^{*}_{\pi}$ subject to \eqref{eq:memconstraint}. A larger $\lambda^{*}$ means fewer replicas for a given demand, which makes it a proxy for cost per request at a fixed accelerator price. The primary endpoint compares the two allocators under the same scheduler:
+\begin{equation}
+R = \lambda^{*}_{\mathrm{paged}} / \lambda^{*}_{\mathrm{contig}}, \label{eq:ratio}
+\end{equation}
+computed per seed on identical traces. For memory use we also report two time averages: $\bar U$, the fraction of the pool that holds cached tokens, and $\bar V$, the fraction that is reserved. From them comes the reservation waste
+\begin{equation}
+\omega = 1 - \frac{\int U(t)\,dt}{\int V(t)\,dt}, \label{eq:waste}
+\end{equation}
+where $U(t)$ and $V(t)$ are the stored and reserved KV tokens at time $t$.
+
+\subsection{Pre-Registered Hypothesis}
+Before running any experiment we wrote the following into \texttt{preregistration.json}. \emph{H1}: under continuous batching, paged KV allocation sustains at least twice the SLO capacity of contiguous max-length reservation, that is $R \ge 2$ in \eqref{eq:ratio}. The verdict is SUPPORTED if the lower bound of the 95\% confidence interval of mean $R$ is at least 2 and mean $R$ exceeds 1 under every cost-model variant. It is REFUTED if the upper bound is below 2 or if mean $R$ is at most 1 under any cost-model variant. Otherwise it is INCONCLUSIVE. We registered the comparisons with request-level batching, chunked prefill, int8 storage, and the stress scenarios as secondary and descriptive.
+
+\section{Evaluation}
+\label{sec:eval}
+
+\subsection{Setup}
+Table~\ref{tab:constants} lists every constant of the simulated node. The model has the shape of Llama 2 7B, which uses full multi-head attention at that size \cite{touvron2023llama2}. With fp16 storage, \eqref{eq:kv} gives 512 KiB of KV cache per token. The accelerator constants describe an A100-class device with 40 GB of memory. They are assumed values; we measured none of them. Equation~\eqref{eq:budget} then leaves a pool of 20.52 GB, or 39138 tokens. That is enough for at most 9 concurrent sequences under contiguous reservation of $L_{\max}=4096$ tokens, whereas paged allocation splits the same pool into 2446 blocks. With these constants a decode step costs at least 12.8 ms, and an iteration becomes compute-bound above about 125 tokens (Fig.~\ref{fig:costmodel}).
+
+\begin{table}[!t]
+\caption{Nominal simulator constants. All are inputs to the model; none was measured.}
+\label{tab:constants}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Symbol & Meaning & Value \\
+\midrule
+$N_p$, $L$, $d$ & parameters, layers, hidden size & 6.74 B, 32, 4096 \\
+$H_{kv}$, $d_h$, $b$ & KV heads, head dim, bytes & 32, 128, 2 (fp16) \\
+$W$, $s_{kv}$ & weight bytes, KV per token & 13.48 GB, 512 KiB \\
+$C$, $\eta_g$, $A$ & memory, usable fraction, reserve & 40 GB, 0.9, 2 GB \\
+$\Pi$, $\eta_c$ & peak FLOP/s, achievable fraction & 312 TFLOP/s, 0.5 \\
+$\beta$, $\eta_m$ & peak bandwidth, achievable fraction & 1.555 TB/s, 0.8 \\
+$\tau_0$ & per-iteration overhead & 2 ms \\
+$L_{\max}$, $B$ & max sequence length, block size & 4096, 16 tokens \\
+$B_s$, $\delta$ & static batch, dynamic timeout & 8, 0.1 s \\
+$\Gamma$ & chunked-prefill token budget & 512 tokens \\
+-- & prefill token cap, max sequences & 4096, 256 \\
+-- & paged admission watermark & 0.01 of blocks \\
+$T_q$ & queue timeout & 30 s \\
+$T_{\mathrm{ttft}}$, $T_{\mathrm{tpot}}$, $\alpha$ & SLOs and attainment target & 1 s, 0.1 s, 0.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The workload is synthetic, with Poisson arrivals. Prompt lengths are lognormal with median 256 tokens and log-scale spread 1.0, clipped to 4 to 3072 tokens. Output lengths are lognormal with median 128 and spread 1.0, clipped to 1 to 1024. We picked these parameters to resemble interactive chat. They were not fitted to any public trace. Each run has 1000 requests. Lengths depend only on the seed, and inter-arrival gaps are scaled from one seeded unit-rate sequence, so within a seed every policy and every rate sees the same requests (common random numbers).
+
+We used five seeds (0 to 4). The rate grid has 16 points from 0.125 to 16 requests per second, which makes 480 simulations. Capacity searches \eqref{eq:capacity} start at $\lambda_0 = 0.125$ req/s. For the sensitivity analysis the searches are repeated for four policies under nine cost-model variants and six secondary variants, and for three continuous policies under four workload scenarios. We report means with sample standard deviations and two-sided 95\% Student-$t$ intervals over seeds. One command runs the full pipeline, including 3642 simulations inside the capacity searches; it took 147 s of wall-clock time with six worker processes on a laptop CPU. Unit tests check the cost model, the memory accounting, and the outcome rules. They also check that a vectorized decode fast path gives the same results as step-by-step simulation.
+
+\subsection{Results}
+
+\subsubsection{Request-level versus iteration-level batching}
+Fig.~\ref{fig:attainment} plots SLO attainment \eqref{eq:attain} against arrival rate, and Table~\ref{tab:capacity} gives the capacities \eqref{eq:capacity}. Neither request-level policy met the target even at the lowest rate searched. At 0.125 req/s dynamic batching reached an attainment of 0.78 and static batching 0.02, which puts both capacities below the search floor. Static batching waits for eight requests. At low rates that wait is longer than the queue timeout, and at that rate 778.8 of 1000 requests timed out on average. Dynamic batching keeps each batch running until its longest output ends, so anything that arrives in the meantime waits for several seconds; its p99 TTFT at 0.125 req/s was 10.59 s. With the same contiguous reservation, iteration-level batching sustained 1.92 req/s. The request-level result depends only weakly on the 1 s TTFT objective. Dynamic batching stayed below the search floor in every variant except doubled bandwidth, where its mean capacity was 0.05 req/s (\texttt{results/capacity\_summary.csv}).
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_attainment.pdf}
+\caption{Simulated SLO attainment \eqref{eq:attain} against Poisson arrival rate for the six policies. Lines are means over five seeds, and shading spans the minimum and maximum seed. The dotted line marks the target $\alpha = 0.9$.}
+\label{fig:attainment}
+\end{figure}
+
+\begin{table}[!t]
+\caption{Simulated SLO capacity $\lambda^*$ (mean $\pm$ std over five seeds, 95\% $t$ interval) and output throughput at $\lambda^*$, nominal constants. For the two request-level policies the last column gives the attainment at the search floor of 0.125 req/s.}
+\label{tab:capacity}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+%BEGIN-AUTO:tab_capacity
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Policy & $\lambda^*$ (req/s) & 95\% CI & tok/s at $\lambda^*$ \\
+\midrule
+Static batching ($B{=}8$) & $<$0.125 & n/a & attain.\ 0.02 \\
+Dynamic batching & $<$0.125 & n/a & attain.\ 0.78 \\
+Continuous, contiguous KV & 1.92 $\pm$ 0.23 & [1.63, 2.20] & 375 $\pm$ 31 \\
+Continuous, paged KV & 7.20 $\pm$ 0.75 & [6.26, 8.14] & 1271 $\pm$ 118 \\
+Paged + chunked prefill & 8.78 $\pm$ 1.04 & [7.48, 10.07] & 1509 $\pm$ 156 \\
+Paged + chunked + int8 KV & 13.80 $\pm$ 1.02 & [12.53, 15.07] & 2073 $\pm$ 107 \\
+\bottomrule
+\end{tabular}
+%END-AUTO:tab_capacity
+\end{table}
+
+\subsubsection{Primary endpoint}
+Under the same prefill-first scheduler, paged allocation raised capacity from 1.92 to 7.20 req/s. Over five seeds the paired ratio \eqref{eq:ratio} was $R = 3.77$, with standard deviation 0.325 and 95\% interval [3.36, 4.17]. Across the nine cost-model variants the mean ratio stayed between 2.63 (KV pool doubled) and 6.45 (KV pool halved). Both conditions of the pre-registered rule hold, and the verdict recorded in \texttt{results/verdict.json} is SUPPORTED. That verdict is about the simulated node only.
+
+\subsubsection{Sensitivity}
+Table~\ref{tab:sensitivity} and Fig.~\ref{fig:sensitivity} give $R$ for every variant. The ratio grows when memory is scarcer, since contiguous reservation then admits even fewer sequences. Halving the pool leaves room for four 4096-token reservations, and contiguous capacity drops to 0.74 req/s. Doubling the pool narrows the gap for the same reason. Compute and bandwidth changes moved $R$ between 3.20 and 4.25; replacing the roofline maximum with a sum gave 3.40.
+
+Two secondary results change how the primary one should be read. When contiguous reservation covers only the prompt plus 1024 tokens (the largest output in the workload), its capacity rises to 4.59 req/s and $R$ falls to 1.57 [1.52, 1.62], below the pre-registered threshold. Most of the simulated advantage of paging, then, comes from not reserving the full context length. With long prompts (median 1024 tokens), $R$ was 1.77 [1.65, 1.90], because each sequence fills a larger share of its reservation. Mean $R$ stayed inside the nominal interval for the strict and lax SLO variants and for block sizes of 8 and 32 tokens. The 0.99 attainment target gave 4.49, with a wider interval of [3.33, 5.64].
+
+\begin{table}[!t]
+\caption{Simulated mean capacity $\lambda^*$ (req/s) of the three continuous policies and the paired ratio $R$ \eqref{eq:ratio} with its 95\% interval, per variant (five seeds each).}
+\label{tab:sensitivity}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+%BEGIN-AUTO:tab_sensitivity
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Variant & contig. & paged & chunked & $R$ [95\% CI] \\
+\midrule
+nominal & 1.92 & 7.20 & 8.78 & 3.77 [3.36, 4.17] \\
+\midrule \multicolumn{5}{@{}l}{\emph{Cost-model variants (decision set)}} \\
+compute x0.5 & 1.75 & 5.58 & 6.25 & 3.20 [2.87, 3.53] \\
+compute x2 & 1.99 & 8.32 & 10.15 & 4.19 [3.77, 4.61] \\
+bandwidth x0.5 & 1.01 & 4.28 & 5.20 & 4.25 [3.86, 4.64] \\
+bandwidth x2 & 3.38 & 10.85 & 12.25 & 3.23 [2.93, 3.53] \\
+overhead 0 ms & 2.22 & 7.72 & 9.35 & 3.50 [3.14, 3.86] \\
+overhead 10 ms & 1.23 & 5.70 & 6.90 & 4.64 [4.20, 5.08] \\
+KV pool x0.5 & 0.74 & 4.75 & 5.33 & 6.45 [5.41, 7.50] \\
+KV pool x2 & 3.67 & 9.60 & 13.80 & 2.63 [2.41, 2.84] \\
+additive cost & 1.79 & 6.08 & 6.42 & 3.40 [3.09, 3.71] \\
+\midrule \multicolumn{5}{@{}l}{\emph{Secondary variants}} \\
+tight reservation & 4.59 & 7.20 & 8.78 & 1.57 [1.52, 1.62] \\
+block 8 & 1.92 & 7.25 & 8.78 & 3.79 [3.39, 4.19] \\
+block 32 & 1.92 & 7.22 & 8.62 & 3.78 [3.37, 4.19] \\
+strict SLO & 1.80 & 7.08 & 8.50 & 3.94 [3.59, 4.29] \\
+lax SLO & 2.09 & 7.42 & 9.03 & 3.58 [3.17, 3.99] \\
+attainment 0.99 & 1.51 & 6.67 & 8.03 & 4.49 [3.33, 5.64] \\
+\midrule \multicolumn{5}{@{}l}{\emph{Workload scenarios}} \\
+long-prompt mix & 1.74 & 4.53 & 5.42 & 2.61 [2.40, 2.82] \\
+long outputs & 0.98 & 3.59 & 3.95 & 3.66 [3.21, 4.10] \\
+long context & 1.34 & 2.36 & 2.85 & 1.77 [1.65, 1.90] \\
+trace x4 & 1.89 & 6.67 & 7.97 & 3.54 [3.35, 3.73] \\
+\bottomrule
+\end{tabular}
+%END-AUTO:tab_sensitivity
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_sensitivity.pdf}
+\caption{Primary endpoint $R$ (mean and 95\% $t$ interval over five seeds) under each variant. The nine rows after ``nominal'' are the pre-registered cost-model variants, and the rows below them are secondary. The dashed line is the threshold of 2. All values come from the simulation.}
+\label{fig:sensitivity}
+\end{figure}
+
+\subsubsection{KV memory}
+Table~\ref{tab:kv} and Fig.~\ref{fig:kv} show where the memory goes. At 2 req/s, contiguous reservation held 0.65 of the pool while only 0.10 of the pool stored tokens, a reservation waste \eqref{eq:waste} of 0.85. Paged allocation reserved 0.10 of the pool for the same stored fraction. Its waste of 0.03 comes from partly filled last blocks. The request-level policies wasted 0.94, because padding slots and finished sequences keep their reservations until the batch ends. At 8 req/s the paged pool was 0.79 full on average and the mean batch held 50.7 sequences, against 8.7 under contiguous reservation. To make room, the recompute rule preempted 46.4 sequences per run on average.
+
+% Fig. 5 is defined before Fig. 4 so the kernel's float-order rule lets it reach the next page; counters keep citation order.
+\addtocounter{figure}{1}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_latency.pdf}
+\caption{Simulated output throughput (left), p99 TTFT (center, log scale), and p99 TPOT (right) against arrival rate. Lines are means over five seeds, and shading spans the minimum and maximum seed. Dotted lines mark the SLOs. Past capacity, TTFT is bounded by the 30 s queue timeout, because timed-out requests leave the queue.}
+\label{fig:latency}
+\end{figure*}
+\addtocounter{figure}{-2}
+
+\begin{table}[!t]
+\caption{Simulated KV-pool use: time-averaged stored and reserved fractions, waste $\omega$ \eqref{eq:waste}, mean batch size, and preemptions per 1000-request run (means over five seeds).}
+\label{tab:kv}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+%BEGIN-AUTO:tab_kv
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Policy & stored & reserved & waste & batch & preempt. \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Arrival rate 2 req/s}} \\
+Static batching ($B{=}8$) & 0.05 & 0.83 & 0.94 & 8.0 & 0.0 \\
+Dynamic batching & 0.05 & 0.93 & 0.94 & 8.9 & 0.0 \\
+Continuous, contiguous KV & 0.10 & 0.65 & 0.85 & 6.3 & 0.0 \\
+Continuous, paged KV & 0.10 & 0.10 & 0.03 & 6.3 & 0.0 \\
+Paged + chunked prefill & 0.10 & 0.10 & 0.03 & 6.1 & 0.0 \\
+Paged + chunked + int8 KV & 0.05 & 0.05 & 0.03 & 6.1 & 0.0 \\
+\multicolumn{6}{@{}l}{\emph{Arrival rate 8 req/s}} \\
+Static batching ($B{=}8$) & 0.05 & 0.83 & 0.94 & 8.0 & 0.0 \\
+Dynamic batching & 0.06 & 0.92 & 0.94 & 8.8 & 0.0 \\
+Continuous, contiguous KV & 0.14 & 0.91 & 0.85 & 8.7 & 0.0 \\
+Continuous, paged KV & 0.79 & 0.81 & 0.02 & 50.7 & 46.4 \\
+Paged + chunked prefill & 0.60 & 0.61 & 0.02 & 37.8 & 3.2 \\
+Paged + chunked + int8 KV & 0.30 & 0.31 & 0.02 & 38.3 & 0.0 \\
+\bottomrule
+\end{tabular}
+%END-AUTO:tab_kv
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_kv.pdf}
+\caption{Time-averaged reserved and stored fractions of the KV pool at 2 req/s (simulation, means over five seeds). Reservation waste is the gap between the two bars.}
+\label{fig:kv}
+\end{figure}
+\addtocounter{figure}{1}
+
+\subsubsection{Chunked prefill}
+Without chunking, the prefill-first scheduler pauses every decode while a new prompt runs, and tail TPOT grows with load (Fig.~\ref{fig:latency}, right). Chunked prefill raised capacity over paged allocation alone by a factor of 1.22 [1.19, 1.24], paired over seeds. At 8 req/s it lowered p99 TPOT from 0.0525 s to 0.0351 s (paired difference $-0.0175$ s, 95\% interval [$-0.0219$, $-0.0130$]) and raised attainment from 0.53 to 0.96. Chunking has a price. At 4 req/s, where both policies met the SLO for every request, it raised p99 TTFT from 0.281 s to 0.307 s (paired difference 0.026 s, interval [0.009, 0.042]) because a prompt now spans several iterations. The gain from chunking was smallest under the additive cost model, 1.06. In that model, mixing prefill and decode work in one iteration saves no time.
+
+\subsubsection{int8 KV storage}
+Halving the bytes per stored entry raised the capacity of the chunked policy by a factor of 1.58 [1.41, 1.76], to 13.80 req/s. Because the simulator treats int8 storage as a pure capacity change, this result is identical to the doubled-pool variant of the chunked policy in Table~\ref{tab:sensitivity}. It says nothing about accuracy, dequantization cost, or bandwidth savings.
+
+\subsubsection{Overload}
+At 16 req/s every policy was overloaded (Fig.~\ref{fig:latency}). For continuous batching the queue timeout dropped 739.2 requests per run with contiguous reservation and 175.4 with paged allocation, and output throughput reached 502.6 and 1475.9 tok/s. Static and dynamic batching dropped 923.2 and 925.8 requests and produced 143.1 and 152.6 tok/s.
+
+\subsubsection{Invalid inputs}
+A separate check ran at 4 req/s with about 2\% of prompts set to 5000 tokens, over the 4096-token limit. All policies rejected these at arrival (17.4 requests per run on average). The paged policies still served every valid request within the SLO, for an attainment of 0.98. The contiguous policy was already past its capacity at that rate and reached 0.03. No run in the rate grid or in this check aborted a sequence for lack of memory.
+
+\subsubsection{Workload scenarios}
+When 10\% of prompts were drawn from 2048 to 3072 tokens, capacity fell for all continuous policies and $R$ was 2.61. Longer outputs (median 256, spread 1.2) lowered every capacity, but $R$ stayed at 3.66. A trace four times as long gave $R = 3.54$ [3.35, 3.73], inside the nominal interval and with less spread across seeds, which suggests that start-up and drain transients do not drive the nominal estimate.
+
+\subsubsection{Comparison with published results}
+The simulated ordering (request-level below iteration-level, paged above contiguous, chunked above paged) points the same way as the results reported for vLLM \cite{kwon2023vllm} and Sarathi-Serve \cite{agrawal2024sarathiserve}. The magnitudes cannot be compared. Those papers measured real engines on real GPUs, and our numbers follow from an uncalibrated model and a synthetic workload.
+
+\section{Threats to Validity}
+\label{sec:threats}
+\emph{Simulator fidelity (internal validity).} This is the main threat. The cost model \eqref{eq:iter} is an uncalibrated roofline. Beyond a constant overhead it ignores kernel launch patterns. It also leaves out attention-kernel efficiency that varies with context length, CPU scheduling cost that grows with batch size, communication, and power or thermal limits. The block-table indirection of paged attention costs nothing in the model, which favors the paged policy. Preemption works by recomputation only; we did not model swapping to host memory. Because no GPU was available, no latency was validated against a real GPU or against a validated simulator such as Vidur \cite{agrawal2024vidur}. The sensitivity analysis bounds this threat but does not remove it. It varies each constant by a factor of two, yet a real system may deviate in ways that no single constant captures.
+
+\emph{Missing baselines.} We did not measure vLLM, TensorRT-LLM, or any production engine. Our ``contiguous'' baseline reserves the maximum sequence length, the worst case for contiguous allocation, and the tight-reservation variant shows how much of the effect depends on that choice. The request-level baselines run each batch to completion and pad prompts. Simple implementations do this, but not every dynamic batcher does.
+
+\emph{Construct validity.} SLO capacity \eqref{eq:capacity} depends on the thresholds and on the 0.9 target. We report strict, lax, and 0.99-target variants. Other application objectives, for example end-to-end latency or fairness, could still rank the policies differently. Capacity is a proxy for cost per request only if accelerator price and utilization accounting are fixed, and we report no monetary cost. Output quality is outside the model, so nothing here supports claims about how int8 KV storage affects accuracy.
+
+\emph{External validity.} The study covers one accelerator class, one 7B-class model shape with full multi-head attention, one replica, and synthetic lognormal lengths with Poisson arrivals. Grouped-query attention would shrink $s_{kv}$ in \eqref{eq:kv} and is likely to reduce the advantage of paging. We did not test bursty or diurnal arrivals, multi-turn sessions with prefix reuse \cite{zheng2023sglang}, prefill/decode disaggregation \cite{zhong2024distserve,patel2023splitwise}, speculative decoding \cite{leviathan2022speculative}, KV offloading tiers \cite{sheng2023flexgen}, or multi-node routing at a hundredfold load. Version 1.0 discussed several of these techniques. Version 2.0 lists them as open questions and reports no results for them.
+
+\emph{Statistical conclusion validity.} Five seeds give wide $t$ intervals. Each capacity estimate is limited by five bisection steps and by 1000-request traces that include start-up and drain transients. The four-times-longer trace scenario checks the second effect, and only for the continuous policies. Attainment is not exactly monotone in $\lambda$, so the doubling-and-bisection search returns one crossing point, which is not necessarily the largest.
+
+\emph{Deviations from the pre-registration.} The primary analysis followed the registered plan. Two analyses were added afterwards and are exploratory: the block-size variants and the invalid-input check. Before the final run we added a vectorized decode fast path to shorten runtime, and a unit test confirms that it reproduces step-by-step simulation. While debugging the simulator, after registration, we ran smoke tests of single policies on two seeds. Their capacities matched the final run, and we changed no constant in response to them.
+
+\section{Conclusion}
+\label{sec:conclusion}
+Version 2.0 drops the unsupported deployment numbers of version 1.0 and reports a simulation in which every constant and decision rule is stated. On the simulated 7B-class node, request-level batching did not meet the latency objectives for 90\% of requests at any rate we searched, and iteration-level batching did. Paged KV allocation raised SLO capacity by a factor of 3.77 over contiguous max-length reservation. Chunked prefill added a factor of 1.22 on top of that, and halving the bytes per KV entry added 1.58. In simulation the pre-registered hypothesis is supported, and the ordering of the policies held under every twofold change of the cost-model constants.
+
+Two results limit the claim. Against a reservation of the prompt plus the largest possible output, the paging advantage fell to 1.57; with long prompts it fell to 1.77. How much paging helps therefore depends on how far an existing allocator over-reserves. Any magnitude reported here should be checked on real hardware before it informs capacity planning. The next steps are to calibrate the cost model against measured kernels and then to add grouped-query attention, bursty arrivals, prefix reuse, and disaggregated serving.
+
+\emph{Data and code availability.} The Zenodo record of this version contains the simulator, unit tests, pre-registration, all raw and summarized results, the figure and table generators, and the LaTeX source. Running \texttt{python code/run\_all.py} from the package root regenerates every number, figure, and table in this paper, and \texttt{python -m pytest tests} runs the unit tests. All workloads are synthetic; no external data were used.
+
+\section*{Acknowledgment}
+Generative AI was used to prepare this revision. Large language models (GitHub Copilot with Anthropic Claude) critiqued the methodology, generated experiment code, and drafted and edited the text. In a final pass the same model also edited the wording of the paper and of its Zenodo description. Every reported number, table, and figure was produced by code from logged experiment results; none was written by a language model.
+
+% column break before ref 15 balances the last page
+\IEEEtriggeratref{15}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

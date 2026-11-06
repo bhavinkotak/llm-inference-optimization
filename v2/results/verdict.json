@@ -1,0 +1,170 @@
+{
+ "hypothesis": "H1: paged KV allocation sustains >= 2x the SLO-compliant request rate of contiguous max-length reservation under iteration-level batching (simulation)",
+ "primary_endpoint": "R = lambda*_cont-paged / lambda*_cont-contig, paired by seed",
+ "threshold": 2.0,
+ "nominal": {
+  "variant": "nominal",
+  "num": "cont-paged",
+  "den": "cont-contig",
+  "per_seed": [
+   4.3076923076923075,
+   3.5757575757575757,
+   3.8181818181818183,
+   3.6470588235294117,
+   3.4909090909090907
+  ],
+  "mean": 3.7679199232140403,
+  "std": 0.3248650718153399,
+  "ci_low": 3.3645466592670523,
+  "ci_high": 4.171293187161028
+ },
+ "cost_variants": {
+  "compute x0.5": {
+   "variant": "compute x0.5",
+   "num": "cont-paged",
+   "den": "cont-contig",
+   "per_seed": [
+    3.6666666666666665,
+    3.0,
+    3.081967213114754,
+    3.1475409836065573,
+    3.12
+   ],
+   "mean": 3.2032349726775955,
+   "std": 0.2649571379098509,
+   "ci_low": 2.8742472334678237,
+   "ci_high": 3.5322227118873673
+  },
+  "compute x2": {
+   "variant": "compute x2",
+   "num": "cont-paged",
+   "den": "cont-contig",
+   "per_seed": [
+    4.7407407407407405,
+    4.0,
+    4.228571428571429,
+    4.114285714285714,
+    3.8596491228070176
+   ],
+   "mean": 4.18864940128098,
+   "std": 0.33754938644315396,
+   "ci_low": 3.7695264805187456,
+   "ci_high": 4.607772322043214
+  },
+  "bandwidth x0.5": {
+   "variant": "bandwidth x0.5",
+   "num": "cont-paged",
+   "den": "cont-contig",
+   "per_seed": [
+    4.714285714285714,
+    4.117647058823529,
+    4.3428571428571425,
+    4.228571428571429,
+    3.8620689655172415
+   ],
+   "mean": 4.253086062011011,
+   "std": 0.31329021162577986,
+   "ci_low": 3.8640848852456418,
+   "ci_high": 4.64208723877638
+  },
+  "bandwidth x2": {
+   "variant": "bandwidth x2",
+   "num": "cont-paged",
+   "den": "cont-contig",
+   "per_seed": [
+    3.652173913043478,
+    3.0344827586206895,
+    3.1864406779661016,
+    3.1333333333333333,
+    3.148936170212766
+   ],
+   "mean": 3.2310733706352734,
+   "std": 0.24200477649660418,
+   "ci_low": 2.9305847522660917,
+   "ci_high": 3.531561989004455
+  },
+  "overhead 0 ms": {
+   "variant": "overhead 0 ms",
+   "num": "cont-paged",
+   "den": "cont-contig",
+   "per_seed": [
+    4.0,
+    3.3157894736842106,
+    3.4871794871794872,
+    3.3846153846153846,
+    3.3015873015873014
+   ],
+   "mean": 3.497834329413277,
+   "std": 0.29015325315595475,
+   "ci_low": 3.1375614810078254,
+   "ci_high": 3.858107177818729
+  },
+  "overhead 10 ms": {
+   "variant": "overhead 10 ms",
+   "num": "cont-paged",
+   "den": "cont-contig",
+   "per_seed": [
+    5.176470588235294,
+    4.476190476190476,
+    4.744186046511628,
+    4.558139534883721,
+    4.228571428571429
+   ],
+   "mean": 4.63671161487851,
+   "std": 0.35405138121931584,
+   "ci_low": 4.1970987613041695,
+   "ci_high": 5.07632446845285
+  },
+  "KV pool x0.5": {
+   "variant": "KV pool x0.5",
+   "num": "cont-paged",
+   "den": "cont-contig",
+   "per_seed": [
+    7.0476190476190474,
+    6.638297872340425,
+    6.588235294117647,
+    7.0,
+    5.0
+   ],
+   "mean": 6.454830442815424,
+   "std": 0.8391360058798357,
+   "ci_low": 5.412905474717929,
+   "ci_high": 7.496755410912918
+  },
+  "KV pool x2": {
+   "variant": "KV pool x2",
+   "num": "cont-paged",
+   "den": "cont-contig",
+   "per_seed": [
+    2.7169811320754715,
+    2.4375,
+    2.5396825396825395,
+    2.5625,
+    2.88
+   ],
+   "mean": 2.627332734351602,
+   "std": 0.17306060314607352,
+   "ci_low": 2.4124496139176936,
+   "ci_high": 2.8422158547855108
+  },
+  "additive cost": {
+   "variant": "additive cost",
+   "num": "cont-paged",
+   "den": "cont-contig",
+   "per_seed": [
+    3.836734693877551,
+    3.278688524590164,
+    3.365079365079365,
+    3.3015873015873014,
+    3.215686274509804
+   ],
+   "mean": 3.3995552319288374,
+   "std": 0.2501643145841589,
+   "ci_low": 3.0889352088743665,
+   "ci_high": 3.7101752549833082
+  }
+ },
+ "min_mean_R_over_cost_variants": 2.627332734351602,
+ "verdict": "SUPPORTED",
+ "evidence_type": "simulation"
+}

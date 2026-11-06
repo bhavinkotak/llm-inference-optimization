@@ -1,0 +1,391 @@
+variant,policy,seed,lambda_star,evals,throughput_at_lambda,attainment_at_lambda
+nominal,static,0,0.0,1,0.0,0.0
+nominal,static,1,0.0,1,0.0,0.0
+nominal,static,2,0.0,1,0.0,0.0
+nominal,static,3,0.0,1,0.0,0.0
+nominal,static,4,0.0,1,0.0,0.0
+nominal,dynamic,0,0.0,1,0.0,0.0
+nominal,dynamic,1,0.0,1,0.0,0.0
+nominal,dynamic,2,0.0,1,0.0,0.0
+nominal,dynamic,3,0.0,1,0.0,0.0
+nominal,dynamic,4,0.0,1,0.0,0.0
+nominal,cont-contig,0,1.625,10,343.23191409490363,0.917
+nominal,cont-contig,1,2.0625,11,399.2093683797888,0.908
+nominal,cont-contig,2,2.0625,11,397.6829436715999,0.924
+nominal,cont-contig,3,2.125,11,394.0855433109118,0.905
+nominal,cont-contig,4,1.71875,10,338.4213249542047,0.902
+nominal,cont-paged,0,7.0,12,1327.961908554823,0.956
+nominal,cont-paged,1,7.375,12,1291.728072846779,0.912
+nominal,cont-paged,2,7.875,12,1361.6124704052293,0.959
+nominal,cont-paged,3,7.75,12,1308.6916568999513,0.947
+nominal,cont-paged,4,6.0,12,1065.6750571080277,0.915
+nominal,cont-paged-chunked,0,8.5,13,1570.5836836842554,0.913
+nominal,cont-paged-chunked,1,9.0,13,1532.6919573437417,0.902
+nominal,cont-paged-chunked,2,9.75,13,1636.0340345056463,0.916
+nominal,cont-paged-chunked,3,9.5,13,1568.6449484231753,0.913
+nominal,cont-paged-chunked,4,7.125,12,1239.14072806537,0.909
+nominal,cont-paged-chunked-int8,0,12.5,13,2053.8584254865505,0.942
+nominal,cont-paged-chunked-int8,1,14.0,13,2082.6474293483743,0.908
+nominal,cont-paged-chunked-int8,2,14.75,13,2185.902325078694,0.975
+nominal,cont-paged-chunked-int8,3,14.75,13,2138.1732250892583,0.966
+nominal,cont-paged-chunked-int8,4,13.0,13,1903.8293174875012,0.914
+compute x0.5,dynamic,0,0.0,1,0.0,0.0
+compute x0.5,dynamic,1,0.0,1,0.0,0.0
+compute x0.5,dynamic,2,0.0,1,0.0,0.0
+compute x0.5,dynamic,3,0.0,1,0.0,0.0
+compute x0.5,dynamic,4,0.0,1,0.0,0.0
+compute x0.5,cont-contig,0,1.5,10,317.1182326475411,0.912
+compute x0.5,cont-contig,1,1.875,10,363.29435402209225,0.902
+compute x0.5,cont-contig,2,1.90625,10,367.9456861582454,0.91
+compute x0.5,cont-contig,3,1.90625,10,353.62778085765984,0.917
+compute x0.5,cont-contig,4,1.5625,10,308.30917302274054,0.905
+compute x0.5,cont-paged,0,5.5,12,1070.1208723368445,0.911
+compute x0.5,cont-paged,1,5.625,12,1012.7203129508247,0.908
+compute x0.5,cont-paged,2,5.875,12,1050.2240096087799,0.953
+compute x0.5,cont-paged,3,6.0,12,1035.3789055174502,0.945
+compute x0.5,cont-paged,4,4.875,12,878.0671807472228,0.906
+compute x0.5,cont-paged-chunked,0,6.125,12,1181.298172371521,0.952
+compute x0.5,cont-paged-chunked,1,6.375,12,1133.2737928472632,0.903
+compute x0.5,cont-paged-chunked,2,6.625,12,1169.2764817583493,0.929
+compute x0.5,cont-paged-chunked,3,6.75,12,1153.2969935145068,0.936
+compute x0.5,cont-paged-chunked,4,5.375,12,965.100261834609,0.913
+compute x2,dynamic,0,0.0,1,0.0,0.0
+compute x2,dynamic,1,0.0,1,0.0,0.0
+compute x2,dynamic,2,0.0,1,0.0,0.0
+compute x2,dynamic,3,0.0,1,0.0,0.0
+compute x2,dynamic,4,0.0,1,0.0,0.0
+compute x2,cont-contig,0,1.6875,10,356.2931645158582,0.915
+compute x2,cont-contig,1,2.125,11,411.2310528547519,0.914
+compute x2,cont-contig,2,2.1875,11,421.28889913820655,0.908
+compute x2,cont-contig,3,2.1875,11,405.68399158134986,0.937
+compute x2,cont-contig,4,1.78125,10,350.46889826155893,0.905
+compute x2,cont-paged,0,8.0,13,1492.0608012428756,0.946
+compute x2,cont-paged,1,8.5,13,1465.6282522466634,0.949
+compute x2,cont-paged,2,9.25,13,1565.7211193654366,0.963
+compute x2,cont-paged,3,9.0,13,1496.6954055519768,0.945
+compute x2,cont-paged,4,6.875,12,1200.1980600828642,0.91
+compute x2,cont-paged-chunked,0,9.75,13,1766.5132277519194,0.933
+compute x2,cont-paged-chunked,1,10.5,13,1754.6999612369113,0.942
+compute x2,cont-paged-chunked,2,11.5,13,1881.8864224561728,0.96
+compute x2,cont-paged-chunked,3,11.0,13,1788.6435487883482,0.936
+compute x2,cont-paged-chunked,4,8.0,13,1375.184043040138,0.916
+bandwidth x0.5,dynamic,0,0.0,1,0.0,0.0
+bandwidth x0.5,dynamic,1,0.0,1,0.0,0.0
+bandwidth x0.5,dynamic,2,0.0,1,0.0,0.0
+bandwidth x0.5,dynamic,3,0.0,1,0.0,0.0
+bandwidth x0.5,dynamic,4,0.0,1,0.0,0.0
+bandwidth x0.5,cont-contig,0,0.875,9,184.92088649050118,0.906
+bandwidth x0.5,cont-contig,1,1.0625,10,205.89718551637074,0.911
+bandwidth x0.5,cont-contig,2,1.09375,10,211.11883951941985,0.908
+bandwidth x0.5,cont-contig,3,1.09375,10,202.94205114011908,0.922
+bandwidth x0.5,cont-contig,4,0.90625,9,178.57123322651026,0.905
+bandwidth x0.5,cont-paged,0,4.125,12,772.7850962741123,0.93
+bandwidth x0.5,cont-paged,1,4.375,12,757.7087404080202,0.912
+bandwidth x0.5,cont-paged,2,4.75,12,808.0448403101817,0.926
+bandwidth x0.5,cont-paged,3,4.625,12,773.0417768020917,0.913
+bandwidth x0.5,cont-paged,4,3.5,11,616.3497411392907,0.914
+bandwidth x0.5,cont-paged-chunked,0,5.0,12,911.9533519988751,0.924
+bandwidth x0.5,cont-paged-chunked,1,5.375,12,905.6747668692315,0.908
+bandwidth x0.5,cont-paged-chunked,2,5.875,12,968.7325092187133,0.919
+bandwidth x0.5,cont-paged-chunked,3,5.625,12,920.7684600408722,0.907
+bandwidth x0.5,cont-paged-chunked,4,4.125,12,712.3283247611324,0.912
+bandwidth x2,dynamic,0,0.12890625,7,27.453934822992085,0.9
+bandwidth x2,dynamic,1,0.125,7,24.59005102035547,0.9
+bandwidth x2,dynamic,2,0.0,1,0.0,0.0
+bandwidth x2,dynamic,3,0.0,1,0.0,0.0
+bandwidth x2,dynamic,4,0.0,1,0.0,0.0
+bandwidth x2,cont-contig,0,2.875,11,606.5329484371141,0.902
+bandwidth x2,cont-contig,1,3.625,11,701.1859206961851,0.908
+bandwidth x2,cont-contig,2,3.6875,11,709.7948234921898,0.909
+bandwidth x2,cont-contig,3,3.75,11,694.4585714329868,0.903
+bandwidth x2,cont-contig,4,2.9375,11,578.575713848274,0.92
+bandwidth x2,cont-paged,0,10.5,13,2031.024438282788,0.995
+bandwidth x2,cont-paged,1,11.0,13,1960.9569817140712,0.961
+bandwidth x2,cont-paged,2,11.75,13,2070.8484557861625,0.922
+bandwidth x2,cont-paged,3,11.75,13,2006.0375229208796,0.952
+bandwidth x2,cont-paged,4,9.25,13,1659.9912740803109,0.914
+bandwidth x2,cont-paged-chunked,0,12.0,13,2283.106508354374,0.958
+bandwidth x2,cont-paged-chunked,1,12.5,13,2198.1731036239294,0.918
+bandwidth x2,cont-paged-chunked,2,13.0,13,2268.8972578295266,0.977
+bandwidth x2,cont-paged-chunked,3,13.25,13,2238.1736913925592,0.951
+bandwidth x2,cont-paged-chunked,4,10.5,13,1858.8666488081928,0.908
+overhead 0 ms,dynamic,0,0.0,1,0.0,0.0
+overhead 0 ms,dynamic,1,0.0,1,0.0,0.0
+overhead 0 ms,dynamic,2,0.0,1,0.0,0.0
+overhead 0 ms,dynamic,3,0.0,1,0.0,0.0
+overhead 0 ms,dynamic,4,0.0,1,0.0,0.0
+overhead 0 ms,cont-contig,0,1.875,10,396.14324034739377,0.917
+overhead 0 ms,cont-contig,1,2.375,11,459.72398839373636,0.914
+overhead 0 ms,cont-contig,2,2.4375,11,469.5880705641647,0.914
+overhead 0 ms,cont-contig,3,2.4375,11,452.06472955624224,0.919
+overhead 0 ms,cont-contig,4,1.96875,10,387.8175406149877,0.905
+overhead 0 ms,cont-paged,0,7.5,12,1430.657744234471,0.951
+overhead 0 ms,cont-paged,1,7.875,12,1385.2058847709889,0.931
+overhead 0 ms,cont-paged,2,8.5,13,1475.415046039599,0.911
+overhead 0 ms,cont-paged,3,8.25,13,1402.8111189812553,0.952
+overhead 0 ms,cont-paged,4,6.5,12,1152.8139741716282,0.91
+overhead 0 ms,cont-paged-chunked,0,9.0,13,1679.7774792458324,0.944
+overhead 0 ms,cont-paged-chunked,1,9.5,13,1637.3090371769065,0.937
+overhead 0 ms,cont-paged-chunked,2,10.5,13,1771.7103704731533,0.91
+overhead 0 ms,cont-paged-chunked,3,10.0,13,1667.8520992154838,0.953
+overhead 0 ms,cont-paged-chunked,4,7.75,12,1348.3503512586385,0.9
+overhead 10 ms,dynamic,0,0.0,1,0.0,0.0
+overhead 10 ms,dynamic,1,0.0,1,0.0,0.0
+overhead 10 ms,dynamic,2,0.0,1,0.0,0.0
+overhead 10 ms,dynamic,3,0.0,1,0.0,0.0
+overhead 10 ms,dynamic,4,0.0,1,0.0,0.0
+overhead 10 ms,cont-contig,0,1.0625,10,224.27217039219317,0.905
+overhead 10 ms,cont-contig,1,1.3125,10,254.14550941111386,0.902
+overhead 10 ms,cont-contig,2,1.34375,10,259.1539894237836,0.9
+overhead 10 ms,cont-contig,3,1.34375,10,249.24104700510878,0.921
+overhead 10 ms,cont-contig,4,1.09375,10,215.39446428849283,0.919
+overhead 10 ms,cont-paged,0,5.5,12,1027.568681600128,0.948
+overhead 10 ms,cont-paged,1,5.875,12,1013.8428144992648,0.906
+overhead 10 ms,cont-paged,2,6.375,12,1078.7704196502366,0.909
+overhead 10 ms,cont-paged,3,6.125,12,1017.6017819770395,0.94
+overhead 10 ms,cont-paged,4,4.625,12,816.8978119459043,0.915
+overhead 10 ms,cont-paged-chunked,0,6.625,12,1207.1146581818405,0.941
+overhead 10 ms,cont-paged-chunked,1,7.0,12,1185.3431411312697,0.938
+overhead 10 ms,cont-paged-chunked,2,7.875,12,1289.0470367846026,0.9
+overhead 10 ms,cont-paged-chunked,3,7.5,12,1216.1784386233198,0.907
+overhead 10 ms,cont-paged-chunked,4,5.5,12,950.2318359158368,0.902
+KV pool x0.5,dynamic,0,0.0,1,0.0,0.0
+KV pool x0.5,dynamic,1,0.0,1,0.0,0.0
+KV pool x0.5,dynamic,2,0.0,1,0.0,0.0
+KV pool x0.5,dynamic,3,0.0,1,0.0,0.0
+KV pool x0.5,dynamic,4,0.0,1,0.0,0.0
+KV pool x0.5,cont-contig,0,0.65625,9,139.63750815125573,0.905
+KV pool x0.5,cont-contig,1,0.734375,9,143.90898371715352,0.907
+KV pool x0.5,cont-contig,2,0.796875,9,156.74103396087244,0.904
+KV pool x0.5,cont-contig,3,0.75,9,139.7065882880529,0.906
+KV pool x0.5,cont-contig,4,0.75,9,149.71923695371538,0.903
+KV pool x0.5,cont-paged,0,4.625,12,929.3564877324071,0.945
+KV pool x0.5,cont-paged,1,4.875,12,905.3546297072426,0.926
+KV pool x0.5,cont-paged,2,5.25,12,959.1406917060965,0.93
+KV pool x0.5,cont-paged,3,5.25,12,933.9594686618528,0.931
+KV pool x0.5,cont-paged,4,3.75,11,711.9228142985392,0.91
+KV pool x0.5,cont-paged-chunked,0,5.125,12,1023.4085761688351,0.944
+KV pool x0.5,cont-paged-chunked,1,5.5,12,1013.2464198715483,0.91
+KV pool x0.5,cont-paged-chunked,2,6.0,12,1083.7439855079122,0.9
+KV pool x0.5,cont-paged-chunked,3,5.875,12,1039.9783705801387,0.928
+KV pool x0.5,cont-paged-chunked,4,4.125,12,777.5582196731181,0.903
+KV pool x2,dynamic,0,0.0,1,0.0,0.0
+KV pool x2,dynamic,1,0.0,1,0.0,0.0
+KV pool x2,dynamic,2,0.0,1,0.0,0.0
+KV pool x2,dynamic,3,0.0,1,0.0,0.0
+KV pool x2,dynamic,4,0.0,1,0.0,0.0
+KV pool x2,cont-contig,0,3.3125,11,681.6812835473039,0.918
+KV pool x2,cont-contig,1,4.0,12,753.2605439414742,0.915
+KV pool x2,cont-contig,2,3.9375,11,736.2963703182637,0.906
+KV pool x2,cont-contig,3,4.0,12,728.4317947954191,0.917
+KV pool x2,cont-contig,4,3.125,11,601.8627117584099,0.931
+KV pool x2,cont-paged,0,9.0,13,1577.3811843172252,0.935
+KV pool x2,cont-paged,1,9.75,13,1557.0015615157017,0.917
+KV pool x2,cont-paged,2,10.0,13,1610.1733610487022,0.989
+KV pool x2,cont-paged,3,10.25,13,1592.2537166040524,0.976
+KV pool x2,cont-paged,4,9.0,13,1438.0938288984175,0.912
+KV pool x2,cont-paged-chunked,0,12.5,13,2053.8584254865505,0.942
+KV pool x2,cont-paged-chunked,1,14.0,13,2082.6474293483743,0.908
+KV pool x2,cont-paged-chunked,2,14.75,13,2185.902325078694,0.975
+KV pool x2,cont-paged-chunked,3,14.75,13,2138.1732250892583,0.966
+KV pool x2,cont-paged-chunked,4,13.0,13,1903.8293174875012,0.914
+additive cost,dynamic,0,0.0,1,0.0,0.0
+additive cost,dynamic,1,0.0,1,0.0,0.0
+additive cost,dynamic,2,0.0,1,0.0,0.0
+additive cost,dynamic,3,0.0,1,0.0,0.0
+additive cost,dynamic,4,0.0,1,0.0,0.0
+additive cost,cont-contig,0,1.53125,10,323.66173823442944,0.906
+additive cost,cont-contig,1,1.90625,10,369.23227985179136,0.914
+additive cost,cont-contig,2,1.96875,10,379.803124988235,0.903
+additive cost,cont-contig,3,1.96875,10,365.22356872777334,0.914
+additive cost,cont-contig,4,1.59375,10,314.21214168991423,0.907
+additive cost,cont-paged,0,5.875,12,1126.6037574678278,0.952
+additive cost,cont-paged,1,6.25,12,1102.0563232516079,0.9
+additive cost,cont-paged,2,6.625,12,1160.4908572567551,0.928
+additive cost,cont-paged,3,6.5,12,1110.336647150377,0.943
+additive cost,cont-paged,4,5.125,12,919.7691207833734,0.913
+additive cost,cont-paged-chunked,0,6.25,12,1190.9960969408185,0.944
+additive cost,cont-paged-chunked,1,6.5,12,1145.7938885404176,0.952
+additive cost,cont-paged-chunked,2,7.0,12,1218.8568259350236,0.944
+additive cost,cont-paged-chunked,3,6.875,12,1170.2651921222039,0.946
+additive cost,cont-paged-chunked,4,5.5,12,975.1757881545467,0.9
+tight reservation,dynamic,0,0.0,1,0.0,0.0
+tight reservation,dynamic,1,0.0,1,0.0,0.0
+tight reservation,dynamic,2,0.0,1,0.0,0.0
+tight reservation,dynamic,3,0.0,1,0.0,0.0
+tight reservation,dynamic,4,0.0,1,0.0,0.0
+tight reservation,cont-contig,0,4.375,12,883.5829582631604,0.932
+tight reservation,cont-contig,1,4.875,12,905.6732963794864,0.953
+tight reservation,cont-contig,2,4.875,12,896.7982006478969,0.909
+tight reservation,cont-contig,3,5.0,12,893.6628527606032,0.915
+tight reservation,cont-contig,4,3.8125,11,722.8523905137791,0.912
+tight reservation,cont-paged,0,7.0,12,1327.961908554823,0.956
+tight reservation,cont-paged,1,7.375,12,1291.728072846779,0.912
+tight reservation,cont-paged,2,7.875,12,1361.6124704052293,0.959
+tight reservation,cont-paged,3,7.75,12,1308.6916568999513,0.947
+tight reservation,cont-paged,4,6.0,12,1065.6750571080277,0.915
+tight reservation,cont-paged-chunked,0,8.5,13,1570.5836836842554,0.913
+tight reservation,cont-paged-chunked,1,9.0,13,1532.6919573437417,0.902
+tight reservation,cont-paged-chunked,2,9.75,13,1636.0340345056463,0.916
+tight reservation,cont-paged-chunked,3,9.5,13,1568.6449484231753,0.913
+tight reservation,cont-paged-chunked,4,7.125,12,1239.14072806537,0.909
+block 8,dynamic,0,0.0,1,0.0,0.0
+block 8,dynamic,1,0.0,1,0.0,0.0
+block 8,dynamic,2,0.0,1,0.0,0.0
+block 8,dynamic,3,0.0,1,0.0,0.0
+block 8,dynamic,4,0.0,1,0.0,0.0
+block 8,cont-contig,0,1.625,10,343.23191409490363,0.917
+block 8,cont-contig,1,2.0625,11,399.2093683797888,0.908
+block 8,cont-contig,2,2.0625,11,397.6829436715999,0.924
+block 8,cont-contig,3,2.125,11,394.0855433109118,0.905
+block 8,cont-contig,4,1.71875,10,338.4213249542047,0.902
+block 8,cont-paged,0,7.0,12,1328.1705679688885,0.961
+block 8,cont-paged,1,7.375,12,1291.7215811821209,0.941
+block 8,cont-paged,2,8.0,13,1379.020021626996,0.917
+block 8,cont-paged,3,7.875,12,1326.008959727565,0.909
+block 8,cont-paged,4,6.0,12,1065.585610775152,0.915
+block 8,cont-paged-chunked,0,8.5,13,1571.592135834381,0.931
+block 8,cont-paged-chunked,1,9.0,13,1533.0400355841493,0.908
+block 8,cont-paged-chunked,2,9.75,13,1636.5028203885565,0.95
+block 8,cont-paged-chunked,3,9.5,13,1568.7374613146264,0.927
+block 8,cont-paged-chunked,4,7.125,12,1239.6194859568593,0.915
+block 32,dynamic,0,0.0,1,0.0,0.0
+block 32,dynamic,1,0.0,1,0.0,0.0
+block 32,dynamic,2,0.0,1,0.0,0.0
+block 32,dynamic,3,0.0,1,0.0,0.0
+block 32,dynamic,4,0.0,1,0.0,0.0
+block 32,cont-contig,0,1.625,10,343.23191409490363,0.917
+block 32,cont-contig,1,2.0625,11,399.2093683797888,0.908
+block 32,cont-contig,2,2.0625,11,397.6829436715999,0.924
+block 32,cont-contig,3,2.125,11,394.0855433109118,0.905
+block 32,cont-contig,4,1.71875,10,338.4213249542047,0.902
+block 32,cont-paged,0,7.0,12,1327.3364691094798,0.934
+block 32,cont-paged,1,7.375,12,1290.8792086055537,0.905
+block 32,cont-paged,2,8.0,13,1378.5604940686292,0.901
+block 32,cont-paged,3,7.75,12,1308.9583516193675,0.939
+block 32,cont-paged,4,6.0,12,1065.07852077045,0.909
+block 32,cont-paged-chunked,0,8.25,13,1537.1869167360433,0.974
+block 32,cont-paged-chunked,1,8.75,13,1505.336678419899,0.94
+block 32,cont-paged-chunked,2,9.75,13,1636.279665980917,0.912
+block 32,cont-paged-chunked,3,9.25,13,1535.9475660844967,0.952
+block 32,cont-paged-chunked,4,7.125,12,1237.543170324499,0.901
+strict SLO,dynamic,0,0.0,1,0.0,0.0
+strict SLO,dynamic,1,0.0,1,0.0,0.0
+strict SLO,dynamic,2,0.0,1,0.0,0.0
+strict SLO,dynamic,3,0.0,1,0.0,0.0
+strict SLO,dynamic,4,0.0,1,0.0,0.0
+strict SLO,cont-contig,0,1.5625,10,330.3381223318001,0.908
+strict SLO,cont-contig,1,1.90625,10,369.51376717329543,0.904
+strict SLO,cont-contig,2,1.9375,10,374.31658912079257,0.908
+strict SLO,cont-contig,3,1.96875,10,365.2966502002389,0.91
+strict SLO,cont-contig,4,1.625,10,320.44400523692326,0.907
+strict SLO,cont-paged,0,6.875,12,1308.1546219714317,0.916
+strict SLO,cont-paged,1,7.125,12,1257.1429444091814,0.928
+strict SLO,cont-paged,2,7.75,12,1344.5025930951535,0.924
+strict SLO,cont-paged,3,7.625,12,1291.5858153460724,0.922
+strict SLO,cont-paged,4,6.0,12,1065.6750571080277,0.904
+strict SLO,cont-paged-chunked,0,8.25,13,1537.3389539530567,0.946
+strict SLO,cont-paged-chunked,1,8.5,13,1472.4114466283,0.961
+strict SLO,cont-paged-chunked,2,9.5,13,1603.5123504925518,0.931
+strict SLO,cont-paged-chunked,3,9.25,13,1536.1359726430367,0.912
+strict SLO,cont-paged-chunked,4,7.0,12,1225.2825015542637,0.912
+lax SLO,dynamic,0,0.0,1,0.0,0.0
+lax SLO,dynamic,1,0.0,1,0.0,0.0
+lax SLO,dynamic,2,0.0,1,0.0,0.0
+lax SLO,dynamic,3,0.0,1,0.0,0.0
+lax SLO,dynamic,4,0.0,1,0.0,0.0
+lax SLO,cont-contig,0,1.75,10,368.9391985757672,0.902
+lax SLO,cont-contig,1,2.3125,11,446.55231788456985,0.903
+lax SLO,cont-contig,2,2.25,11,432.56811711176545,0.93
+lax SLO,cont-contig,3,2.3125,11,427.8728118925812,0.919
+lax SLO,cont-contig,4,1.8125,10,356.34559887344636,0.906
+lax SLO,cont-paged,0,7.25,12,1359.841464449377,0.902
+lax SLO,cont-paged,1,7.625,12,1315.2506271067195,0.902
+lax SLO,cont-paged,2,8.0,13,1378.7571810536967,0.983
+lax SLO,cont-paged,3,8.0,13,1342.1531772082276,0.951
+lax SLO,cont-paged,4,6.25,12,1096.6525707762814,0.914
+lax SLO,cont-paged-chunked,0,8.75,13,1599.8456349793053,0.908
+lax SLO,cont-paged-chunked,1,9.25,13,1556.8513120337152,0.934
+lax SLO,cont-paged-chunked,2,10.0,13,1664.5093038005493,0.957
+lax SLO,cont-paged-chunked,3,9.75,13,1599.5878292272648,0.939
+lax SLO,cont-paged-chunked,4,7.375,12,1268.3771766062862,0.913
+attainment 0.99,dynamic,0,0.0,1,0.0,0.0
+attainment 0.99,dynamic,1,0.0,1,0.0,0.0
+attainment 0.99,dynamic,2,0.0,1,0.0,0.0
+attainment 0.99,dynamic,3,0.0,1,0.0,0.0
+attainment 0.99,dynamic,4,0.0,1,0.0,0.0
+attainment 0.99,cont-contig,0,1.125,10,239.19128147102253,0.991
+attainment 0.99,cont-contig,1,1.59375,10,309.8480143680319,0.992
+attainment 0.99,cont-contig,2,1.6875,10,327.2985740100386,0.991
+attainment 0.99,cont-contig,3,1.75,10,324.9432221719912,0.99
+attainment 0.99,cont-contig,4,1.40625,10,278.17374973218466,0.99
+attainment 0.99,cont-paged,0,6.75,12,1289.9359828778113,1.0
+attainment 0.99,cont-paged,1,6.75,12,1202.545857942925,0.996
+attainment 0.99,cont-paged,2,7.625,12,1326.8299072967134,0.992
+attainment 0.99,cont-paged,3,7.375,12,1256.8122511415388,0.999
+attainment 0.99,cont-paged,4,4.875,12,906.7960570290096,0.992
+attainment 0.99,cont-paged-chunked,0,8.25,13,1537.3389539530567,0.992
+attainment 0.99,cont-paged-chunked,1,8.25,13,1437.4775524944062,0.997
+attainment 0.99,cont-paged-chunked,2,9.25,13,1569.8633601385416,0.997
+attainment 0.99,cont-paged-chunked,3,8.75,13,1468.12794988443,1.0
+attainment 0.99,cont-paged-chunked,4,5.625,12,1034.076522316752,0.991
+long-prompt mix,cont-contig,0,1.53125,10,323.61403768328597,0.902
+long-prompt mix,cont-contig,1,1.875,10,363.3859688689904,0.918
+long-prompt mix,cont-contig,2,1.84375,10,356.1927132540061,0.908
+long-prompt mix,cont-contig,3,1.875,10,348.0083858647072,0.915
+long-prompt mix,cont-contig,4,1.5625,10,308.30064112109153,0.9
+long-prompt mix,cont-paged,0,4.375,12,877.7093478404373,0.923
+long-prompt mix,cont-paged,1,5.0,12,913.4131730209901,0.912
+long-prompt mix,cont-paged,2,4.75,12,868.8262714417922,0.911
+long-prompt mix,cont-paged,3,4.5,12,804.7288934682815,0.914
+long-prompt mix,cont-paged,4,4.0,12,749.971935371959,0.916
+long-prompt mix,cont-paged-chunked,0,5.25,12,1038.8621827321022,0.92
+long-prompt mix,cont-paged-chunked,1,6.0,12,1081.6939674142313,0.914
+long-prompt mix,cont-paged-chunked,2,5.75,12,1034.9607009603028,0.91
+long-prompt mix,cont-paged-chunked,3,5.375,12,951.3592242037372,0.913
+long-prompt mix,cont-paged-chunked,4,4.75,12,878.3790059198573,0.905
+long outputs,cont-contig,0,0.875,9,342.590933396907,0.905
+long outputs,cont-contig,1,1.0,10,371.037268135273,0.921
+long outputs,cont-contig,2,1.03125,10,388.68356820400237,0.908
+long outputs,cont-contig,3,1.0625,10,376.1910341664956,0.906
+long outputs,cont-contig,4,0.953125,9,348.9861639921216,0.905
+long outputs,cont-paged,0,3.6875,11,1357.7047121088299,0.92
+long outputs,cont-paged,1,3.75,11,1299.3700409310738,0.905
+long outputs,cont-paged,2,3.5625,11,1273.50099716032,0.907
+long outputs,cont-paged,3,3.8125,11,1280.6019794755605,0.937
+long outputs,cont-paged,4,3.125,11,1070.9834231617288,0.905
+long outputs,cont-paged-chunked,0,4.0,12,1469.6435917368344,0.961
+long outputs,cont-paged-chunked,1,4.125,12,1423.5589149423445,0.934
+long outputs,cont-paged-chunked,2,3.9375,11,1398.325779922846,0.924
+long outputs,cont-paged-chunked,3,4.25,12,1417.6797788257395,0.925
+long outputs,cont-paged-chunked,4,3.4375,11,1171.1307349985143,0.904
+long context,cont-contig,0,1.15625,10,245.20858472440318,0.917
+long context,cont-contig,1,1.4375,10,278.9764435835645,0.901
+long context,cont-contig,2,1.4375,10,278.82939455339573,0.909
+long context,cont-contig,3,1.5,10,278.4407454994809,0.9
+long context,cont-contig,4,1.15625,10,229.20315313798966,0.934
+long context,cont-paged,0,2.25,11,466.8039166506326,0.916
+long context,cont-paged,1,2.5625,11,486.33428092573246,0.932
+long context,cont-paged,2,2.4375,11,462.8933968329376,0.909
+long context,cont-paged,3,2.5625,11,468.8139528941386,0.926
+long context,cont-paged,4,2.0,11,390.0581183822874,0.906
+long context,cont-paged-chunked,0,2.6875,11,553.9487191705764,0.909
+long context,cont-paged-chunked,1,3.125,11,588.6517331641058,0.93
+long context,cont-paged-chunked,2,2.9375,11,553.3080797130888,0.921
+long context,cont-paged-chunked,3,3.125,11,569.0026015409346,0.919
+long context,cont-paged-chunked,4,2.375,11,460.4021592717558,0.909
+trace x4,cont-contig,0,1.90625,10,385.7908157277953,0.9095
+trace x4,cont-contig,1,1.78125,10,364.7197282898554,0.91125
+trace x4,cont-contig,2,1.875,10,362.5010631965726,0.90175
+trace x4,cont-contig,3,1.90625,10,387.8697870609588,0.9045
+trace x4,cont-contig,4,1.96875,10,381.8577746495058,0.90825
+trace x4,cont-paged,0,6.625,12,1317.0698628883517,0.9175
+trace x4,cont-paged,1,6.5,12,1303.5629345446778,0.9155
+trace x4,cont-paged,2,7.0,12,1325.088775715995,0.91625
+trace x4,cont-paged,3,6.375,12,1270.8003294202965,0.9065
+trace x4,cont-paged,4,6.875,12,1302.6796580250104,0.908
+trace x4,cont-paged-chunked,0,7.875,12,1559.0243960346065,0.93175
+trace x4,cont-paged-chunked,1,7.75,12,1547.5703592911814,0.90525
+trace x4,cont-paged-chunked,2,8.5,13,1599.8295607535342,0.90025
+trace x4,cont-paged-chunked,3,7.5,12,1491.5008200760976,0.92125
+trace x4,cont-paged-chunked,4,8.25,13,1555.3365378520004,0.91225

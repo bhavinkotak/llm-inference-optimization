@@ -1,0 +1,61 @@
+{
+ "title": "GPU Efficiency Under Latency Objectives: A Simulation Study of Batching, KV-Cache Allocation, and Phase-Aware Scheduling for LLM Inference",
+ "upload_type": "publication",
+ "publication_type": "preprint",
+ "description": "<p>Version 1.0 of this preprint reported throughput and cost gains for large language model (LLM) inference techniques, and no data supported them. This version withdraws them and reports a discrete-event simulation of one serving node, with every assumption written down. The simulator runs a 7B-class decoder on an A100-class accelerator. Its roofline cost model makes prefill compute-bound and decode bound by reading the weights and the key-value (KV) cache. We compare static batching, dynamic request-level batching, continuous batching with contiguous or paged KV allocation, chunked prefill, and int8 KV storage, which the model treats as a capacity change. All policies share written rules for invalid inputs, memory exhaustion, preemption, and queue timeouts. The primary metric is SLO capacity, the largest Poisson arrival rate at which 90% of submitted requests meet a 1 s time-to-first-token and a 0.1 s time-per-output-token objective. We pre-registered the hypothesis that paged allocation at least doubles this capacity relative to contiguous reservation of the maximum sequence length. Over five paired seeds the simulated capacity ratio was 3.77 (95% confidence interval 3.36 to 4.17), so the pre-registered verdict is SUPPORTED. Under twofold changes of each cost-model constant the mean ratio ranged from 2.63 to 6.45. It fell to 1.57 when contiguous reservation covered only the prompt plus 1024 tokens, and to 1.77 for long prompts. Chunked prefill added a factor of 1.22. Request-level batching missed the target even at 0.125 requests per second. All results are simulation outputs, not hardware measurements.</p><p><strong>Changes in version 2.0</strong></p><ul><li>Withdrew every deployment and cost number from version 1.0, along with its GPU utilization figures. None of them had supporting data.</li><li>A discrete-event simulator of one serving node replaces them. Its roofline cost model and memory model are written out in full.</li><li>One hypothesis was pre-registered with a decision rule, and the verdict is computed from the results.</li><li>Each policy follows written rules for invalid inputs, out-of-memory, preemption, and queue timeouts.</li><li>Results now carry five-seed confidence intervals. The paper adds an ablation over six policies and a sensitivity analysis of the cost model.</li><li>Fixed the BucketServe reference (arXiv:2507.17120) and swapped blog citations for verifiable records.</li><li>The title now says what the evidence is: a simulation, with no production measurement.</li></ul><p><em>All quantitative results come from a simulation. None of them are hardware measurements.</em></p>",
+ "creators": [
+  {
+   "name": "Kotak, Bhavin",
+   "affiliation": "IBM, Armonk, NY",
+   "orcid": "0009-0006-4793-7046"
+  }
+ ],
+ "keywords": [
+  "Large language models",
+  "inference serving",
+  "continuous batching",
+  "KV cache",
+  "paged memory",
+  "chunked prefill",
+  "discrete-event simulation",
+  "service level objectives"
+ ],
+ "license": "cc-by-4.0",
+ "access_right": "open",
+ "version": "2.0",
+ "language": "eng",
+ "references": [
+  "Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, Ying Sheng, Lianmin Zheng, Cody Hao Yu, Joseph E. Gonzalez, Hao Zhang, Ion Stoica. Efficient Memory Management for Large Language Model Serving with PagedAttention. Proceedings of the 29th Symposium on Operating Systems Principles (SOSP), 2023. doi:10.1145/3600006.3613165, arXiv:2309.06180, doi:10.48550/arXiv.2309.06180",
+  "Amey Agrawal, Nitin Kedia, Ashish Panwar, Jayashree Mohan, Nipun Kwatra, Bhargav S. Gulavani, Alexey Tumanov, Ramachandran Ramjee. Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve. arXiv preprint, 2024. arXiv:2403.02310, doi:10.48550/arXiv.2403.02310",
+  "Amey Agrawal, Ashish Panwar, Jayashree Mohan, Nipun Kwatra, Bhargav S. Gulavani, Ramachandran Ramjee. SARATHI: Efficient LLM Inference by Piggybacking Decodes with Chunked Prefills. arXiv preprint, 2023. arXiv:2308.16369, doi:10.48550/arXiv.2308.16369",
+  "Yinmin Zhong, Shengyu Liu, Junda Chen, Jianbo Hu, Yibo Zhu, Xuanzhe Liu, Xin Jin, Hao Zhang. DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving. arXiv preprint, 2024. arXiv:2401.09670, doi:10.48550/arXiv.2401.09670",
+  "Pratyush Patel, Esha Choukse, Chaojie Zhang, Aashaka Shah, Íñigo Goiri, Saeed Maleki, Ricardo Bianchini. Splitwise: Efficient Generative LLM Inference Using Phase Splitting. arXiv preprint, 2023. arXiv:2311.18677, doi:10.48550/arXiv.2311.18677",
+  "Reiner Pope, Sholto Douglas, Aakanksha Chowdhery, Jacob Devlin, James Bradbury, Anselm Levskaya, Jonathan Heek, Kefan Xiao, Shivani Agrawal, Jeff Dean. Efficiently Scaling Transformer Inference. arXiv preprint, 2022. arXiv:2211.05102, doi:10.48550/arXiv.2211.05102",
+  "Yaniv Leviathan, Matan Kalman, Yossi Matias. Fast Inference from Transformers via Speculative Decoding. arXiv preprint, 2022. arXiv:2211.17192, doi:10.48550/arXiv.2211.17192",
+  "Tri Dao, Daniel Y. Fu, Stefano Ermon, Atri Rudra, Christopher Ré. FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness. arXiv preprint, 2022. arXiv:2205.14135, doi:10.48550/arXiv.2205.14135",
+  "Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, Łukasz Kaiser, Illia Polosukhin. Attention Is All You Need. arXiv preprint, 2017. arXiv:1706.03762, doi:10.48550/arXiv.1706.03762",
+  "Hugo Touvron, Louis Martin, Kevin Stone et al. Llama 2: Open Foundation and Fine-Tuned Chat Models. arXiv preprint, 2023. arXiv:2307.09288, doi:10.48550/arXiv.2307.09288",
+  "Joshua Ainslie, James Lee-Thorp, Michiel de Jong, Yury Zemlyanskiy, Federico Lebrón, Sumit Sanghai. GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints. arXiv preprint, 2023. arXiv:2305.13245, doi:10.48550/arXiv.2305.13245",
+  "Noam Shazeer. Fast Transformer Decoding: One Write-Head is All You Need. arXiv preprint, 2019. arXiv:1911.02150, doi:10.48550/arXiv.1911.02150",
+  "Tim Dettmers, Mike Lewis, Younes Belkada, Luke Zettlemoyer. LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale. arXiv preprint, 2022. arXiv:2208.07339, doi:10.48550/arXiv.2208.07339",
+  "Coleman Hooper, Sehoon Kim, Hiva Mohammadzadeh, Michael W. Mahoney, Yakun Sophia Shao, Kurt Keutzer, Amir Gholami. KVQuant: Towards 10 Million Context Length LLM Inference with KV Cache Quantization. arXiv preprint, 2024. arXiv:2401.18079, doi:10.48550/arXiv.2401.18079",
+  "Zirui Liu, Jiayi Yuan, Hongye Jin, Shaochen Zhong, Zhaozhuo Xu, Vladimir Braverman et al. KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache. arXiv preprint, 2024. arXiv:2402.02750, doi:10.48550/arXiv.2402.02750",
+  "Ying Sheng, Lianmin Zheng, Binhang Yuan et al. FlexGen: High-Throughput Generative Inference of Large Language Models with a Single GPU. arXiv preprint, 2023. arXiv:2303.06865, doi:10.48550/arXiv.2303.06865",
+  "Lianmin Zheng, Liangsheng Yin, Zhiqiang Xie et al. SGLang: Efficient Execution of Structured Language Model Programs. arXiv preprint, 2023. arXiv:2312.07104, doi:10.48550/arXiv.2312.07104",
+  "Wanyi Zheng, Minxian Xu, Shengye Song, Kejiang Ye. BucketServe: Bucket-Based Dynamic Batching for Smart and Efficient LLM Inference Serving. arXiv preprint, 2025. arXiv:2507.17120, doi:10.48550/arXiv.2507.17120",
+  "Amey Agrawal, Nitin Kedia, Jayashree Mohan, Ashish Panwar, Nipun Kwatra, Bhargav Gulavani, Ramachandran Ramjee, Alexey Tumanov. Vidur: A Large-Scale Simulation Framework for LLM Inference. arXiv preprint, 2024. arXiv:2405.05465, doi:10.48550/arXiv.2405.05465",
+  "Jaehong Cho, Minsu Kim, Hyunmin Choi, Guseul Heo, Jongse Park. LLMServingSim: A HW/SW Co-Simulation Infrastructure for LLM Inference Serving at Scale. arXiv preprint, 2024. arXiv:2408.05499, doi:10.48550/arXiv.2408.05499",
+  "Bingyang Wu, Yinmin Zhong, Zili Zhang, Shengyu Liu, Fangyue Liu, Yuanhang Sun et al. Fast Distributed Inference Serving for Large Language Models. arXiv preprint, 2023. arXiv:2305.05920, doi:10.48550/arXiv.2305.05920",
+  "Zhenyu Zhang, Ying Sheng, Tianyi Zhou, Tianlong Chen, Lianmin Zheng et al. H2O: Heavy-Hitter Oracle for Efficient Generative Inference of Large Language Models. arXiv preprint, 2023. arXiv:2306.14048, doi:10.48550/arXiv.2306.14048",
+  "Samuel Williams, Andrew Waterman, David Patterson. Roofline: An Insightful Visual Performance Model for Multicore Architectures. Communications of the ACM, 2009. doi:10.1145/1498765.1498785"
+ ],
+ "notes": "Reproduce all results, figures, and tables: unzip the code-data archive, install Python 3.12 with numpy, scipy, pandas, matplotlib, and pytest, then run `python code/run_all.py` from the archive root (about 2.5 minutes of wall-clock time with six worker processes on a laptop CPU). Run `python -m pytest tests` for the unit tests. Rebuild the PDF with pdflatex and bibtex in paper/.",
+ "related_identifiers": [
+  {
+   "identifier": "https://github.com/bhavinkotak/llm-inference-optimization",
+   "relation": "references",
+   "resource_type": "software",
+   "scheme": "url"
+  }
+ ]
+}

@@ -1,5 +1,20 @@
 # LLM Inference Optimization Code Project
 
+<!-- v2-release -->
+## Version 2.0 (November 2026)
+
+The v2 release is a preregistered, reproducible rewrite of the paper:
+**GPU Efficiency Under Latency Objectives: A Simulation Study of Batching, KV-Cache Allocation, and Phase-Aware Scheduling for LLM Inference**
+
+- Paper, code, data sources, results and tests: [`v2/`](v2/)
+- Archived on Zenodo: [10.5281/zenodo.23970099](https://doi.org/10.5281/zenodo.23970099) (v1: [10.5281/zenodo.18445590](https://doi.org/10.5281/zenodo.18445590))
+- Preregistered verdict: SUPPORTED
+- Reproduce: `python v2/code/run_all.py`
+
+Every number in the v2 paper is produced by this code from logged results. Claims from v1 that had no
+supporting data were removed; `v2/REVIEW.md` lists them.
+<!-- v2-release -->
+
 **Author:** Bhavin Kotak (kotak.bhavin@gmail.com | bhavin.kotak@ibm.com)
 
 Implementation of concepts from the research paper: *"Optimizing LLM Inference at Scale: Dynamic Batching, KV-Cache Management, and Adaptive Scheduling Strategies"*

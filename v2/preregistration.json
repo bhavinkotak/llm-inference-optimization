@@ -1,0 +1,35 @@
+{
+  "title": "Simulated LLM serving node: does paged KV allocation double the SLO-sustainable request rate of iteration-level batching?",
+  "registered_before_running": true,
+  "registration_date": "2026-11-04",
+  "evidence_type": "discrete-event simulation with an analytic roofline cost model; no GPU measurements",
+  "system_under_study": {
+    "model_shape": "7B-class decoder (Llama 2 7B shape): 32 layers, d_model 4096, 32 KV heads, head dim 128, fp16",
+    "accelerator": "A100-40GB-class constants (312 TFLOP/s fp16 dense peak, 1.555 TB/s HBM), declared as assumptions",
+    "workload": "synthetic chat workload: Poisson arrivals, lognormal prompt (median 256, sigma 1.0, clip 4..3072) and output (median 128, sigma 1.0, clip 1..1024) lengths, 1000 requests per run",
+    "slo": "TTFT <= 1.0 s and mean TPOT <= 0.1 s per request",
+    "seeds": [0, 1, 2, 3, 4]
+  },
+  "hypothesis": "H1: Under iteration-level (continuous) batching, paged KV-cache allocation sustains at least 2x the SLO-compliant request rate of contiguous KV reservation at the maximum model length (4096 tokens).",
+  "primary_endpoint": {
+    "name": "R",
+    "definition": "Per seed, R_s = lambda*_paged / lambda*_contiguous, where lambda* is the largest Poisson arrival rate (req/s) whose SLO attainment (requests meeting both SLOs divided by all submitted requests, including rejected, timed-out, and OOM-aborted ones) is >= 0.9; lambda* is located by a doubling scan from 0.125 req/s followed by 5 bisection steps. Both policies use the same scheduler (prefill-prioritized, FCFS) and the same seeded traces (common random numbers).",
+    "summary": "mean of R_s over 5 seeds with a two-sided 95% Student-t confidence interval"
+  },
+  "baseline": "continuous batching with contiguous max-length (4096-token) KV reservation per request; also reported: static batching (batch 8, wait-to-fill) and dynamic request-level batching (timeout 0.1 s)",
+  "falsification_rule": "H1 is refuted if the upper bound of the 95% CI of mean R is below 2.0, or if mean R <= 1.0 under any cost-model sensitivity variant (compute throughput x0.5 and x2, memory bandwidth x0.5 and x2, per-iteration overhead 0 ms and 10 ms, KV pool x0.5 and x2, additive instead of max roofline).",
+  "decision_rule": {
+    "SUPPORTED": "lower 95% CI bound of mean R >= 2.0 AND mean R > 1.0 in every cost-model sensitivity variant",
+    "REFUTED": "upper 95% CI bound of mean R < 2.0 OR mean R <= 1.0 in any cost-model sensitivity variant",
+    "INCONCLUSIVE": "otherwise"
+  },
+  "secondary_analyses_not_in_verdict": [
+    "S1: lambda* of iteration-level contiguous batching vs. dynamic request-level batching and static batching",
+    "S2: chunked prefill (512-token budget) vs. paged continuous batching: p99 TPOT at fixed rates and lambda*",
+    "S3: int8 KV storage modeled as a capacity effect only: lambda* vs. fp16 paged with chunked prefill",
+    "S4: time-averaged KV pool utilization (tokens stored / pool) and reservation waste per policy",
+    "S5: robustness of R to a tight contiguous reservation (prompt + 1024), strict and lax SLOs, workload shift (longer outputs, long prompts), and trace length"
+  ],
+  "exclusions": "none; every submitted request counts in the attainment denominator",
+  "deviations_policy": "any deviation from this plan is listed in REVIEW.md and the paper's Threats to Validity"
+}

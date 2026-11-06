@@ -1,0 +1,106 @@
+{
+ "model": {
+  "n_params": 6740000000.0,
+  "n_layers": 32,
+  "d_model": 4096,
+  "n_kv_heads": 32,
+  "head_dim": 128,
+  "bytes_per_elem": 2.0,
+  "kv_bytes_per_elem": 2.0
+ },
+ "hw": {
+  "mem_capacity": 40000000000.0,
+  "peak_flops": 312000000000000.0,
+  "hbm_bw": 1555000000000.0,
+  "mfu": 0.5,
+  "mbu": 0.8,
+  "iter_overhead": 0.002,
+  "gpu_mem_util": 0.9,
+  "activation_reserve": 2000000000.0,
+  "additive": false
+ },
+ "serving": {
+  "max_model_len": 4096,
+  "block_size": 16,
+  "max_num_seqs": 256,
+  "max_batched_tokens": 4096,
+  "chunk_budget": 512,
+  "watermark": 0.01,
+  "static_batch": 8,
+  "dynamic_timeout": 0.1,
+  "queue_timeout": 30.0,
+  "contiguous_reserve": null,
+  "kv_pool_factor": 1.0
+ },
+ "slo": {
+  "ttft": 1.0,
+  "tpot": 0.1,
+  "target": 0.9
+ },
+ "workload": {
+  "name": "chat",
+  "n_requests": 1000,
+  "prompt_median": 256.0,
+  "prompt_sigma": 1.0,
+  "prompt_min": 4,
+  "prompt_max": 3072,
+  "output_median": 128.0,
+  "output_sigma": 1.0,
+  "output_min": 1,
+  "output_max": 1024,
+  "long_prompt_frac": 0.0,
+  "long_lo": 2048,
+  "long_hi": 3072,
+  "invalid_frac": 0.0,
+  "invalid_len": 5000
+ },
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "rates": [
+  0.125,
+  0.25,
+  0.5,
+  1.0,
+  1.5,
+  2.0,
+  3.0,
+  4.0,
+  5.0,
+  6.0,
+  7.0,
+  8.0,
+  10.0,
+  12.0,
+  14.0,
+  16.0
+ ],
+ "derived": {
+  "weight_bytes": 13480000000.0,
+  "kv_bytes_per_token": 524288.0,
+  "kv_pool_bytes": 20520000000.0,
+  "kv_pool_tokens": 39138,
+  "contiguous_slots": 9,
+  "paged_blocks": 2446
+ },
+ "display_units": {
+  "n_params_billion": 6.74,
+  "weight_GB": 13.48,
+  "kv_MiB_per_token": 0.5,
+  "kv_KiB_per_token": 512.0,
+  "kv_pool_GB": 20.52,
+  "mem_capacity_GB": 40.0,
+  "peak_TFLOPs": 312.0,
+  "hbm_TB_per_s": 1.555,
+  "iter_overhead_ms": 2.0,
+  "activation_reserve_GB": 2.0,
+  "effective_TFLOPs": 156.0,
+  "effective_TB_per_s": 1.244,
+  "decode_floor_ms": 12.836012861736334,
+  "ridge_tokens": 125.40192926045016
+ }
+}
